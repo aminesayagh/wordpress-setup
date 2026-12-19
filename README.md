@@ -141,7 +141,11 @@ database. If you change `MYSQL_*` in `.env`, run `docker compose up -d` yourself
 
 ```
 python3 sites.py
+python3 sites.py close-all    # close every started site in one go, no menu
 ```
+
+`close-all` runs each started site's `bin/stop`: containers go, database and
+files stay. The shared tunnel is left up.
 
 Arrow keys and Enter, via [questionary](https://questionary.readthedocs.io/).
 Each action then shows its own filtered list, so you never type a name or pick

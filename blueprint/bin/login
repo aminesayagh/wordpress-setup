@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# One-time admin login link. Usage: ./bin/login [user_login]
+# ponytail: transient-backed token, 15 min TTL, single use. No plugin, no package.
+set -Eeuo pipefail
+cd "$(dirname "$0")/.."
+
+mu=site/wp-content/mu-plugins/magic-login.php
+[ -f "$mu" ] || cat > "$mu" <<'PHP'
+<?php
+/* Plugin Name: Magic Login — one-time login links minted by ./bin/login */
+add_action('init', function () {
+    $token = $_GET['magic_login'] ?? '';
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) return;
+    $uid = get_transient("magic_login_$token");
+    delete_transient("magic_login_$token");
+    if ($uid) wp_set_auth_cookie((int) $uid, true);
+    wp_safe_redirect($uid ? admin_url() : wp_login_url());
+    exit;
+});
+PHP
+
+wp() { ./bin/wp --skip-plugins --skip-themes "$@"; }
+user=${1:-$(wp user list --role=administrator --field=user_login | head -1)}
+uid=$(wp user get "$user" --field=ID)
+token=$(openssl rand -hex 32)
+wp transient set "magic_login_$token" "$uid" 900 >/dev/null
+echo "$(wp option get home)/?magic_login=$token"

@@ -4,6 +4,7 @@
 Lists every site with its status, and starts, closes, or creates one.
 
     python3 sites.py
+    python3 sites.py close-all    # close every started site, no menu
 """
 
 import datetime
@@ -349,8 +350,25 @@ def main():
                 run([sys.executable, "remove-site.py", site["slug"]], ROOT)
 
 
+def close_all():
+    """`python3 sites.py close-all`: bin/stop every started site, no menu."""
+    sites, _ = load_sites()
+    started = [s for s in sites if s["running"]]
+    if not started:
+        print("no site is started")
+    for site in started:
+        # flush: piped stdout is buffered and would land after docker's output.
+        print(f"Closing {site['name']}...", flush=True)
+        run(["./bin/stop"], site["dir"])
+
+
 if __name__ == "__main__":
     try:
-        main()
+        if sys.argv[1:] == ["close-all"]:
+            close_all()
+        elif sys.argv[1:]:
+            sys.exit("usage: python3 sites.py [close-all]")
+        else:
+            main()
     except (KeyboardInterrupt, EOFError):
         print()

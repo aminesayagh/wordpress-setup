@@ -15,4 +15,19 @@ ingress:
   - hostname: test-lab.masayagh.com
     service: http://localhost:8085
 
+  - hostname: ahmed-zohair.masayagh.com
+    service: http://localhost:8087
+
+  - hostname: lingowp-demo.masayagh.com
+    service: http://localhost:8089
+
+  - hostname: lingowp-subfolder.masayagh.com
+    service: http://localhost:8091
+
+  - hostname: lingowp-qa.masayagh.com
+    service: http://localhost:8093
+
+  - hostname: linvara-demo.masayagh.com
+    service: http://localhost:8097
+
   - service: http_status:404
